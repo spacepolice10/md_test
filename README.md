@@ -1,86 +1,94 @@
-# Rails API + React
+# Бронирование переговорной комнаты
 
-- `server`: official Rails API-only scaffold (`rails new server --api`), SQLite.
-- `client`: Vite React + TypeScript, Tailwind CSS v4 via the official Vite plugin, and React Router routes at `/`, `/about`, and `/calendar`.
+## Установка и запуск
 
-The `/calendar` route renders the full-page schedule with a floating `DatePicker` at the bottom.
-On touch devices, the picker defaults to one week; its upward chevron expands the month and month switcher.
-Selecting a date collapses it back to the week. Desktop uses a compact, expanded month picker in the bottom corner.
-A shortcut beside the timeline shows tomorrow’s booking count and opens that day.
-
-The calendar reads the selected date from `/calendar?date=YYYY-MM-DD`.
-Missing or invalid dates default to today and show the current month. Day selection
-and the month switcher update the URL, so browser back/forward restores the selection.
-Month switching preserves the day when possible and clamps it to the last day of shorter months.
-Appointment dialogs use `/calendar/create?date=YYYY-MM-DD` and
-`/calendar/edit?date=YYYY-MM-DD&id=ID`. Edit links load the appointment by ID,
-so dialogs also work when opened directly or refreshed. Closing a dialog returns
-to the calendar and preserves its selected date.
-
-The schedule defaults to `TimelineSchedule`, with a List/Timeline switch stored in
-`?view=list|timeline`. The timeline shows 30-minute segments from 09:00 to 18:00 UTC.
-Tap an empty segment to open the creation dialog with `starts` and `ends` in the URL;
-these times remain editable. Tap an appointment to edit it. Drag its ↕ handle, or
-focus the handle and use arrow keys (Home/End for the limits), to save a duration
-in 30-minute increments, bounded by 30 minutes, two hours, the next appointment,
-and closing time. Noon is marked by a label and Phosphor sun icon. Drag resizing is disabled for
-coarse pointers; tap an appointment to edit its time instead. Failed saves restore the original duration and show an error.
-
-Drag an appointment body with a mouse or trackpad to move it to another time on the same day.
-Native HTML drag-and-drop preserves its duration and snaps to 30-minute start times.
-A blue/red preview indicates valid placements or collisions. Drops outside working hours or
-over other appointments are rejected; server failures leave the original booking in place.
-Drag handlers and pure collision checks live separately in `timelineDrag.ts` and
-`timelineCollision.ts`; drag-over previews do not update React state.
-Touch and keyboard users can continue to edit times through the appointment dialog.
-Run `npm test` in `client` for placement and native drag-handler checks.
-
-## Development
-
-Use Ruby 4.0.10 and Node 22.12+ (or a newer supported Node release).
-
-Install dependencies and prepare the database once:
+Нужны Ruby **4.0.10**, Bundler, Node.js **22.12+** и npm. База данных — SQLite.
 
 ```sh
-cd server
-bundle install
-bin/rails db:prepare
-cd ../client
-npm install
-cd ..
-```
-
-Install dependencies, prepare the database, and start both apps in one command:
-
-```sh
+git clone https://github.com/spacepolice10/md_test.git
+cd md_test
 bin/setup-and-dev
 ```
 
-For subsequent runs, start both apps without reinstalling dependencies:
+Скрипт установит Ruby- и npm-зависимости, подготовит базу данных и запустит оба приложения.
+Для следующих запусков достаточно:
 
 ```sh
 bin/dev
 ```
 
-Both apps listen on `0.0.0.0`. The launcher prints a network URL such as
-`http://192.168.1.20:5173`; open it from another device on the same Wi-Fi.
-API requests are proxied through Vite, so the browser uses that same address.
-Allow incoming connections if your OS firewall prompts. Guest Wi-Fi/client isolation
-can prevent devices from reaching each other.
+Открыть приложение: **http://localhost:5173**. Rails API доступен на
+http://localhost:3000; запросы клиента к API проходят через прокси Vite.
+**Ctrl+C** останавливает оба сервера. Если Ruby управляется через mise,
+запускайте скрипты с префиксом `mise exec --`, например `mise exec -- bin/dev`.
 
-Press Ctrl+C to stop both apps. If either app exits, the script stops the other
-and returns the exiting app's status. The script also works from other directories.
+Для проверки на телефоне подключите его к той же Wi-Fi сети и откройте сетевой
+адрес, который напечатает скрипт: `http://<IP компьютера>:5173`.
+При необходимости разрешите входящие подключения в настройках брандмауэра.
 
-Rails runs at http://localhost:3000. Its built-in health endpoint is `/up`.
-Vite runs at http://localhost:5173. Vite proxies `/time_slots` requests to Rails at `http://localhost:3000` during development.
-If Ruby is managed by mise, run the setup commands, `bin/setup-and-dev`, and `bin/dev` through `mise exec --`.
+Тестовые бронирования на декабрь 2026 и январь 2027 можно добавить отдельно:
 
-## Checks
+```sh
+cd server
+bin/rails db:seed
+```
+
+Повторный запуск не создаёт дубликаты. Прошедшие периоды пропускаются.
+
+**Демо:** [test.naysdemo.online](https://test.naysdemo.online) ·
+**Репозиторий:** [spacepolice10/md_test](https://github.com/spacepolice10/md_test)
+
+## Возможности
+
+- Выбор даты и два представления расписания: список и таймлайн. Дата и выбранный
+  вид сохраняются в URL; поддерживаются прямые ссылки и навигация назад/вперёд.
+- Создание, редактирование и удаление бронирований. Можно указать необязательное название.
+- Рабочие часы — **09:00–18:00**, длительность — **от 30 минут до 2 часов**.
+  Сервер проверяет порядок времени, пересечения и запрет бронирования в прошлом.
+  Соседние бронирования с общей границей допустимы; при редактировании бронь не конфликтует сама с собой.
+- Таймлайн **в бета-версии**: перенос бронирований мышью и изменение длительности
+  с шагом 30 минут. Предпросмотр показывает допустимые и конфликтующие позиции.
+  На сенсорных устройствах время можно изменить через форму; для изменения
+  длительности также предусмотрено управление с клавиатуры.
+- Прошедшие свободные слоты недоступны. Доступность обновляется каждую минуту и
+  при возвращении на страницу; есть быстрый переход к завтрашнему расписанию.
+- Состояния загрузки, пустого расписания, отправки формы и ошибок. При серверном
+  конфликте **409** список обновляется, сообщение объясняет проблему, а введённые
+  данные остаются в форме. Неудачный перенос или изменение длительности не теряет исходную бронь.
+- Адаптивный календарь для компьютера и телефона, подписи полей, сообщения об ошибках,
+  видимый фокус и модальные формы с управлением с клавиатуры.
+- Отдельный типизированный API-слой на клиенте; сервер возвращает ошибки с полем,
+  кодом и сообщением. Время расписания и серверные проверки используют **UTC**.
+
+## Стек
+
+**Клиент:** React, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS.
+**Сервер:** Rails API, SQLite. Вместо mock API реализован настоящий небольшой бэкенд.
+В production клиент и API собираются в один Docker-образ и разворачиваются через Kamal.
+
+## Затраченное время и дальнейшие улучшения
+
+На реализацию и размещение приложения ушло **4 часа**. Ещё **1 час** — на доработки
+и наведение порядка. Всего — **5 часов**.
+
+При наличии дополнительного времени я бы продолжил упрощать и приводить в порядок код,
+доработал стили и визуальную согласованность интерфейса, а также больше
+поэкспериментировал с UX — в первую очередь с таймлайном и взаимодействиями на телефоне.
+Пользовательские часовые пояса пока не реализованы: расписание работает в UTC.
+
+
+Работа с AI: [подробная сводка](docs/ai-recap.md) и [архив переписки](docs/ai-discussion.md).
+
+## Проверки
+
+Сервер:
 
 ```sh
 cd server
 bin/rails test
 ```
+
+Клиент:
 
 ```sh
 cd client
@@ -90,84 +98,19 @@ npm test
 npm run build
 ```
 
-When deploying the client, configure the static host to serve `index.html` for unknown paths so React Router's URLs work on refresh.
+Команды выше выполняются из соответствующих каталогов относительно корня проекта.
+При использовании mise добавьте префикс `mise exec --` к Rails-командам.
 
-## Time slots API
+## Деплой и API
 
-CRUD endpoints: `GET /time_slots`, `GET /time_slots/:id`, `POST /time_slots`,
-`PATCH /time_slots/:id` (also PUT), and `DELETE /time_slots/:id`.
-Filter the list with `GET /time_slots?date=2026-12-04`.
+Настройки деплоя задаются через `.env.deploy` или переменные окружения:
 
-Create/update body:
-
-```json
-{
-  "time_slot": {
-    "date": "2026-12-04",
-    "starts": "10:00",
-    "ends": "12:00",
-    "name": "Planning"
-  }
-}
+```sh
+bin/deploy-init   # Создать локальный env-файл, если его ещё нет
+bin/deploy-check  # Проверить конфигурацию без подключения к серверу
+bin/deploy-setup  # Первый деплой и настройка Kamal на хосте
+bin/kamal deploy # Последующие деплои
 ```
 
-Responses include `id`, `name`, `date`, `starts`, `ends`, and computed `duration` in seconds.
-`name` is optional on create/update and returned as a string or `null`.
-Send `name: null` to clear it; omitting it on update preserves the current value.
-Times are serialized as `HH:mm:ss`. Duration is not stored or writable.
-`date` is required to distinguish days for overlap and past-time checks.
-Past-time checks use `Time.current` in the Rails application timezone (currently UTC);
-user-specific timezone handling is deferred.
-
-Validation errors use HTTP 422; overlaps use HTTP 409. All validation errors are returned:
-
-```json
-{
-  "errors": [
-    {
-      "field": "base",
-      "code": "overlap",
-      "message": "Time slot overlaps an existing time slot on the selected date"
-    }
-  ]
-}
-```
-
-Codes: `blank`, `outside_working_hours`, `not_after_starts`,
-`duration_too_short`, `duration_too_long`, `date_in_past`, `time_in_past`, `overlap`.
-Missing parameters and invalid date filters return HTTP 400; missing records return HTTP 404,
-using the same error structure.
-
-
-## TypeScript API client
-
-`client/src/api/time-slots.ts` exports the controller contracts, `timeSlotsApi`,
-and `TimeSlotsApiError`. Dates stay `YYYY-MM-DD` strings; response times are
-`HH:mm:ss`, and duration is in seconds. Create/update helpers wrap inputs in
-Rails' `time_slot` envelope automatically.
-
-```typescript
-import { timeSlotsApi, TimeSlotsApiError } from './api/time-slots'
-
-try {
-  const slots = await timeSlotsApi.list({ date: '2026-12-04' })
-  const slot = await timeSlotsApi.create({
-    date: '2026-12-04', starts: '10:00', ends: '11:00',
-  })
-  await timeSlotsApi.update(slot.id, { ends: '11:30' })
-  await timeSlotsApi.delete(slot.id)
-} catch (error) {
-  if (error instanceof TimeSlotsApiError) {
-    console.error(error.status, error.errors)
-  } else {
-    throw error
-  }
-}
-```
-
-All helpers accept an optional final `{ signal }` for cancellation.
-`createTimeSlotsApi(baseUrl)` configures another API origin or path prefix.
-Production hosting should proxy `/time_slots` to Rails, or configure an API base
-URL and allow the frontend origin in the server's CORS configuration.
-Non-JSON HTTP failures throw `TimeSlotsApiError` with an empty errors array;
-network failures and aborts retain native fetch errors.
+Для деплоя нужны Docker, SSH-доступ и учётные данные реестра.
+Подробности: [развёртывание](docs/deployment.md) и [контракт API](docs/api.md).
