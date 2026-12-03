@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { DesktopDatePicker, MobileDatePicker } from './DatePickerVariants'
+import DesktopDatePicker from './DesktopDatePicker'
+import MobileDatePicker from './MobileDatePicker'
 
 const desktopQuery = '(hover: hover) and (pointer: fine)'
 

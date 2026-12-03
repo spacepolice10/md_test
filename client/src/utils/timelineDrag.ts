@@ -1,5 +1,11 @@
 import type { TimeSlot } from '../api/apis'
-import { DAY_END, DAY_START, toMinutes, toTime } from './timelineTime'
+import {
+  DAY_END,
+  DAY_START,
+  earliestBookingMinute,
+  toMinutes,
+  toTime,
+} from './timelineTime'
 import {
   placementAtPointer,
   placementError,
@@ -54,7 +60,12 @@ export function attachTimelineDrag(
       period,
       error: outside
         ? 'Drop inside the schedule.'
-        : placementError(active.slot, period, options.slots),
+        : placementError(
+            active.slot,
+            period,
+            options.slots,
+            earliestBookingMinute(active.slot.date, new Date()),
+          ),
     }
   }
 

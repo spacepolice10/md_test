@@ -17,6 +17,24 @@
     100dvh - 6rem - env(safe-area-inset-bottom, 0px)
   );
 
+  --spacing-booking-gutter: clamp(0.75rem, 3vi, 1.25rem);
+  --spacing-dialog: min(28rem, calc(100% - 2rem));
+  --spacing-dialog-available: calc(100svh - 2rem);
+  --spacing-picker-inline-available: calc(100vi - 2rem);
+  --spacing-icon: 1em;
+  --spacing-icon-cap: 1.2cap;
+
+  --text-calendar-month: clamp(1rem, 0.9rem + 0.5vi, 1.25rem);
+  --text-booking-meta: 0.7rem;
+  --text-timeline-marker: 0.625rem;
+
+  --grid-template-columns-calendar: [full-width-start]
+    minmax(var(--spacing-page-gutter), 1fr) [content-start]
+    min(100% - var(--spacing-page-gutter) * 2, 48rem) [content-end]
+    minmax(var(--spacing-page-gutter), 1fr) [full-width-end];
+  --grid-template-columns-schedule: minmax(0, 1fr) auto;
+  --grid-template-columns-timeline: 4rem minmax(0, 1fr);
+
   --shadow-picker: 0 8px 40px oklch(20% 0 none / 0.14);
 
   --animate-saved: saved 2s step-end forwards;
@@ -27,16 +45,4 @@
       visibility: hidden;
     }
   }
-}
-
-.calendar-layout {
-  display: grid;
-  grid-template-columns:
-    [full-width-start] minmax(var(--spacing-page-gutter), 1fr)
-    [content-start] min(100% - var(--spacing-page-gutter) * 2, 48rem)
-    [content-end] minmax(var(--spacing-page-gutter), 1fr) [full-width-end];
-}
-
-.calendar-layout > * {
-  grid-column: content;
 }

@@ -134,7 +134,7 @@ export default function TimelineTimeSlot({
     <article
       draggable={!update.isPending}
       data-time-slot-id={slot.id}
-      className="absolute [inset-inline:4rem_0] rounded-lg bg-blue-50 focus-within:z-2 data-[dragging=true]:opacity-40 data-[saving=true]:opacity-60 [@media(pointer:fine)]:cursor-grab"
+      className="absolute inset-s-16 inset-e-0 rounded-lg bg-blue-50 focus-within:z-2 data-[dragging=true]:opacity-40 data-[saving=true]:opacity-60 pointer-fine:cursor-grab"
       aria-busy={update.isPending}
       style={{
         insetBlockStart: `${((start - DAY_START) / (DAY_END - DAY_START)) * 100}%`,
@@ -144,8 +144,8 @@ export default function TimelineTimeSlot({
       <Link
         draggable={false}
         tabIndex={0}
-        className={`flex h-full min-w-0 flex-col justify-center gap-0.5 rounded-lg [padding-inline:0.75rem] py-1 text-sm active:bg-blue-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 [@media(pointer:fine)]:[padding-inline-end:4rem] ${focusClasses}`}
-        to={`/calendar/edit?${new URLSearchParams({ date: slot.date, id: String(slot.id), view: 'timeline' })}`}
+        className={`flex h-full min-w-0 flex-col justify-center gap-0.5 rounded-lg px-3 py-1 text-sm text-link active:bg-blue-100 active:text-link-active pointer-fine:pe-16 pointer-fine:hover:bg-blue-100 ${focusClasses}`}
+        to={`/calendar/timeline/edit?${new URLSearchParams({ date: slot.date, id: String(slot.id) })}`}
         aria-haspopup="dialog"
         aria-label={`Edit ${slot.name || 'appointment'}, ${toTime(start)} to ${toTime(displayedEnd)}`}
       >
@@ -163,13 +163,13 @@ export default function TimelineTimeSlot({
             </span>
           )}
         </span>
-        <span className="text-[0.7rem] tabular-nums">
+        <span className="text-booking-meta tabular-nums">
           {toTime(start)}–{toTime(displayedEnd)} · {displayedEnd - start} min
           {update.isPending ? ' · Saving…' : ''}
         </span>
       </Link>
       <button
-        className={`absolute right-2 bottom-2 hidden min-h-11 min-w-11 cursor-ns-resize touch-none place-items-center rounded-md text-blue-700 active:bg-blue-200 disabled:cursor-wait disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 [@media(pointer:fine)]:grid ${focusClasses}`}
+        className={`absolute inset-e-2 inset-be-2 hidden min-h-11 min-w-11 cursor-ns-resize touch-none place-items-center rounded-md text-blue-700 active:bg-blue-200 disabled:cursor-wait disabled:opacity-50 pointer-fine:grid pointer-fine:hover:bg-blue-100 ${focusClasses}`}
         type="button"
         draggable={false}
         data-resize-handle

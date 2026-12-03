@@ -1,4 +1,10 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  type FormEventHandler,
+  type ReactNode,
+} from 'react'
 import {
   TimeSlotsApiError,
   type CreateTimeSlotInput,
@@ -9,16 +15,13 @@ import TimeSlotFields, { type TimeSlotFieldError } from './TimeSlotFields'
 interface TimeSlotFormProps {
   title: string
   values: CreateTimeSlotInput
-  submitLabel: string
-  pendingLabel: string
   isPending: boolean
-  isDeleting?: boolean
   error: Error | null
   validationErrors: TimeSlotApiError[]
-  onSubmit: (params: CreateTimeSlotInput, close: () => void) => void
-  onDelete?: (close: () => void) => void
+  clientErrors: TimeSlotFieldError[]
+  onSubmit: FormEventHandler<HTMLFormElement>
   onClose: () => void
-  reset: () => void
+  children: ReactNode
 }
 
 const buttonClasses =
@@ -27,20 +30,16 @@ const buttonClasses =
 export default function TimeSlotForm({
   title,
   values,
-  submitLabel,
-  pendingLabel,
   isPending,
-  isDeleting = false,
   error,
   validationErrors,
   onSubmit,
-  onDelete,
   onClose,
-  reset,
+  clientErrors,
+  children,
 }: TimeSlotFormProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const [clientErrors, setClientErrors] = useState<TimeSlotFieldError[]>([])
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
@@ -48,35 +47,6 @@ export default function TimeSlotForm({
 
   function close() {
     dialog.current?.close()
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (isPending) return
-    const data = new FormData(event.currentTarget)
-    const params: CreateTimeSlotInput = {
-      name: String(data.get('name') ?? '').trim() || null,
-      date: String(data.get('date')),
-      starts: String(data.get('starts')),
-      ends: String(data.get('ends')),
-    }
-    const minutes = (time: string) => {
-      const [hours, minutes] = time.split(':').map(Number)
-      return hours * 60 + minutes
-    }
-    const duration = minutes(params.ends) - minutes(params.starts)
-    reset()
-    if (duration < 30 || duration > 120) {
-      setClientErrors([
-        {
-          field: 'ends',
-          message: 'End time must be 30 minutes to 2 hours after start time.',
-        },
-      ])
-      return
-    }
-    setClientErrors([])
-    onSubmit(params, close)
   }
 
   const errors =
@@ -90,17 +60,15 @@ export default function TimeSlotForm({
 
   return (
     <dialog
+      closedby="any"
       ref={dialog}
-      className="m-auto max-h-[calc(100svh-2rem)] w-[min(28rem,calc(100%-2rem))] overflow-y-auto rounded-lg border border-gray-300 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/30"
+      className="m-auto max-h-dialog-available w-dialog overflow-y-auto rounded-lg border border-gray-300 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/30"
       aria-labelledby={titleId}
       onClose={onClose}
-      onCancel={(event) => {
-        if (isPending) event.preventDefault()
-      }}
     >
       <form
         className="flex flex-col gap-4"
-        onSubmit={handleSubmit}
+        onSubmit={onSubmit}
         aria-busy={isPending}
       >
         <h2 id={titleId} className="text-lg font-semibold">
@@ -113,43 +81,14 @@ export default function TimeSlotForm({
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2">
+          {children}
           <button
-            className={`${buttonClasses} w-full bg-blue-700 text-white active:bg-blue-900 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-800`}
-            type="submit"
-            disabled={isPending}
-          >
-            {isPending && !isDeleting ? pendingLabel : submitLabel}
-          </button>
-
-          <button
-            className={`${buttonClasses} w-full border border-gray-300 active:bg-gray-200 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-gray-100`}
+            className={`${buttonClasses} w-full border border-gray-300 active:bg-gray-200 pointer-fine:hover:bg-gray-100`}
             type="button"
-            disabled={isPending}
             onClick={close}
           >
             Cancel
           </button>
-
-          {onDelete && (
-            <button
-              className={`${buttonClasses} w-full text-red-700 active:bg-red-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-red-50`}
-              type="button"
-              disabled={isPending}
-              onClick={() => {
-                if (
-                  !window.confirm(
-                    'Delete this appointment? This cannot be undone.',
-                  )
-                )
-                  return
-                reset()
-                setClientErrors([])
-                onDelete(close)
-              }}
-            >
-              {isDeleting ? 'Deleting…' : 'Delete'}
-            </button>
-          )}
         </div>
       </form>
     </dialog>

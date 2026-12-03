@@ -1,65 +1,60 @@
-import { useState } from 'react'
-import { Outlet, useSearchParams } from 'react-router'
+import { CalendarContext } from './CalendarContext'
+import { useCurrentTime } from './hooks/useCurrentTime'
+import { NavLink, Outlet, useSearchParams } from 'react-router'
 import DatePicker from './DatePicker'
-import Schedule from './Schedule'
-import TimelineSchedule from './TimelineSchedule'
-import Tomorrow from './Tomorrow'
-import { formatDate, parseDate } from './utils/calendarDate'
-
-const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'full' })
+import { dateFormat, formatDate, parseDate } from './utils/calendarDateHelpers'
 
 export default function Calendar() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [today] = useState(() => new Date())
-  const selectedDate = parseDate(searchParams.get('date')) ?? today
+  const [searchParams] = useSearchParams()
+  const now = useCurrentTime()
+  const selectedDate = parseDate(searchParams.get('date')) ?? now
   const date = formatDate(selectedDate)
 
   return (
-    <div className="calendar-layout min-h-svh content-start pbs-page-start pbe-schedule-clearance">
+    <div className="grid min-h-svh grid-cols-calendar content-start pbs-page-start pbe-schedule-clearance *:col-start-2">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Schedule</h1>
-          <p
-            className="[margin-block-start:0.25rem] text-sm text-gray-600"
-            aria-live="polite"
-          >
+          <span className="mbs-1 text-sm text-gray-600" aria-live="polite">
             {dateFormat.format(selectedDate)}
-          </p>
+          </span>
+          <span className="text-xs text-gray-500"> (UTC)</span>
         </div>
-        <div
+        <nav
           className="flex gap-1 rounded-xl border border-gray-200 bg-gray-100 p-1"
-          role="group"
           aria-label="Schedule view"
         >
-          {['timeline', 'list'].map((view) => (
-            <button
-              key={view}
-              type="button"
-              className="min-h-11 cursor-pointer rounded-lg px-4 text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-100 aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-blue-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-50"
-              aria-pressed={(searchParams.get('view') ?? 'timeline') === view}
-              onClick={() =>
-                setSearchParams((previous) => {
-                  const next = new URLSearchParams(previous)
-                  next.set('view', view)
-                  return next
-                })
-              }
-            >
-              {view === 'timeline' ? 'Timeline' : 'List'}
-            </button>
-          ))}
-        </div>
+          <NavLink
+            to={{
+              pathname: '/calendar/timeline',
+              search: `?${new URLSearchParams({ date })}`,
+            }}
+            className={({ isActive }) =>
+              `relative grid min-h-11 place-items-center rounded-lg px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-100 active:text-link-active pointer-fine:hover:bg-blue-50 ${isActive ? 'bg-white text-blue-700' : 'text-gray-600'}`
+            }
+          >
+            Timeline
+            <p className="absolute inset-e-2 inset-be-1 -rotate-20 text-xs text-gray-300">
+              beta
+            </p>
+          </NavLink>
+          <NavLink
+            to={{
+              pathname: '/calendar/list',
+              search: `?${new URLSearchParams({ date })}`,
+            }}
+            className={({ isActive }) =>
+              `grid min-h-11 place-items-center rounded-lg px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-100 active:text-link-active pointer-fine:hover:bg-blue-50 ${isActive ? 'bg-white text-blue-700' : 'text-gray-600'}`
+            }
+          >
+            List
+          </NavLink>
+        </nav>
       </header>
-      {searchParams.get('view') === 'list' ? (
-        <Schedule date={date} />
-      ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-          <TimelineSchedule key={date} date={date} />
-          <Tomorrow />
-        </div>
-      )}
-      <DatePicker />
-      <Outlet />
+      <CalendarContext value={{ date, selectedDate, now }}>
+        <Outlet />
+        <DatePicker />
+      </CalendarContext>
     </div>
   )
 }

@@ -15,6 +15,7 @@ export function placementError(
   slot: TimeSlot,
   period: TimelinePeriod,
   slots: readonly TimeSlot[],
+  earliestStart = DAY_START,
 ): string | null {
   if (
     !Number.isFinite(period.start) ||
@@ -24,6 +25,9 @@ export function placementError(
     period.end <= period.start
   )
     return 'Keep the appointment within 09:00–18:00.'
+
+  if (period.start < earliestStart)
+    return 'Appointments cannot start in the past.'
 
   if (
     period.end - period.start !==

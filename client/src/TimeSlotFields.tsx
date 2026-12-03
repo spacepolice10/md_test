@@ -1,4 +1,6 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
+import { useCalendar } from './CalendarContext'
+import { formatDate } from './utils/calendarDateHelpers'
 import type { CreateTimeSlotInput, TimeSlotApiError } from './api/apis'
 
 export type TimeSlotFieldError = Pick<TimeSlotApiError, 'field' | 'message'>
@@ -10,7 +12,7 @@ interface TimeSlotFieldsProps {
 }
 
 const inputClasses =
-  'min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 py-2 aria-invalid:border-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700'
+  'block min-h-11 min-w-0 w-full max-w-full appearance-none rounded-md border border-gray-300 bg-white px-3 py-2 text-base aria-invalid:border-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700'
 
 export default function TimeSlotFields({
   values,
@@ -18,7 +20,7 @@ export default function TimeSlotFields({
   errors,
 }: TimeSlotFieldsProps) {
   const id = useId()
-  const [today] = useState(() => new Date().toISOString().slice(0, 10))
+  const { now } = useCalendar()
 
   function fieldErrorProps(field: TimeSlotApiError['field']) {
     const ids = errors.flatMap((error, index) =>
@@ -33,7 +35,7 @@ export default function TimeSlotFields({
   return (
     <>
       <fieldset className="flex min-w-0 flex-col gap-4" disabled={disabled}>
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
           Name (optional)
           <input
             className={inputClasses}
@@ -43,20 +45,20 @@ export default function TimeSlotFields({
             {...fieldErrorProps('name')}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
           Date
           <input
             className={inputClasses}
             type="date"
             name="date"
             defaultValue={values.date}
-            min={today}
+            min={formatDate(now)}
             required
             {...fieldErrorProps('date')}
           />
         </label>
-        <div className="flex gap-3">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-medium">
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
             Start time
             <input
               className={inputClasses}
@@ -70,7 +72,7 @@ export default function TimeSlotFields({
               {...fieldErrorProps('starts')}
             />
           </label>
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-medium">
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
             End time
             <input
               className={inputClasses}
