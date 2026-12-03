@@ -26,6 +26,8 @@ export default function TimelineTimeSlot({
   onError,
 }: TimelineTimeSlotProps) {
   const update = useUpdateTimeSlot()
+  // Query structural sharing keeps this reference until confirmed data changes.
+  const [initialSlot] = useState(slot)
   const start = toMinutes(slot.starts)
   const end = toMinutes(slot.ends)
   const [preview, setPreview] = useState<number | null>(null)
@@ -142,14 +144,25 @@ export default function TimelineTimeSlot({
       <Link
         draggable={false}
         tabIndex={0}
-        className={`flex h-full min-w-0 flex-col justify-center gap-0.5 rounded-lg [padding-inline:0.75rem] py-1 text-sm active:bg-blue-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 [@media(pointer:fine)]:[padding-inline-end:3rem] ${focusClasses}`}
+        className={`flex h-full min-w-0 flex-col justify-center gap-0.5 rounded-lg [padding-inline:0.75rem] py-1 text-sm active:bg-blue-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 [@media(pointer:fine)]:[padding-inline-end:4rem] ${focusClasses}`}
         to={`/calendar/edit?${new URLSearchParams({ date: slot.date, id: String(slot.id), view: 'timeline' })}`}
         aria-haspopup="dialog"
         aria-label={`Edit ${slot.name || 'appointment'}, ${toTime(start)} to ${toTime(displayedEnd)}`}
       >
-        <strong className="overflow-clip text-ellipsis whitespace-nowrap">
-          {slot.name || 'Appointment'}
-        </strong>
+        <span className="flex min-w-0 items-center gap-2">
+          <strong className="min-w-0 overflow-clip text-ellipsis whitespace-nowrap">
+            {slot.name || 'Appointment'}
+          </strong>
+          {slot !== initialSlot && (
+            <span
+              key={JSON.stringify(slot)}
+              role="status"
+              className="ms-auto shrink-0 animate-saved rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800"
+            >
+              Saved
+            </span>
+          )}
+        </span>
         <span className="text-[0.7rem] tabular-nums">
           {toTime(start)}–{toTime(displayedEnd)} · {displayedEnd - start} min
           {update.isPending ? ' · Saving…' : ''}

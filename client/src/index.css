@@ -18,6 +18,15 @@
   );
 
   --shadow-picker: 0 8px 40px oklch(20% 0 none / 0.14);
+
+  --animate-saved: saved 2s step-end forwards;
+
+  @keyframes saved {
+    to {
+      display: none;
+      visibility: hidden;
+    }
+  }
 }
 
 .calendar-layout {
