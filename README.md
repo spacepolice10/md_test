@@ -12,6 +12,15 @@ Appointment dialogs use `/calendar/create?date=YYYY-MM-DD` and
 so dialogs also work when opened directly or refreshed. Closing a dialog returns
 to the calendar and preserves its selected date.
 
+The schedule defaults to `TimelineSchedule`, with a List/Timeline switch stored in
+`?view=list|timeline`. The timeline shows 30-minute segments from 09:00 to 18:00 UTC.
+Tap an empty segment to open the creation dialog with `starts` and `ends` in the URL;
+these times remain editable. Tap an appointment to edit it. Drag its ↕ handle, or
+focus the handle and use arrow keys (Home/End for the limits), to save a duration
+in 30-minute increments, bounded by 30 minutes, two hours, the next appointment,
+and closing time. Noon is marked by a label and Phosphor sun icon. Drag resizing is disabled for
+coarse pointers; tap an appointment to edit its time instead. Failed saves restore the original duration and show an error.
+
 ## Development
 
 Use Ruby 4.0.10 and Node 22.12+ (or a newer supported Node release).

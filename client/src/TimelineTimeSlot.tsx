@@ -1,0 +1,84 @@
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { Link } from 'react-router'
+import type { TimeSlot } from './api/time-slots'
+import { useUpdateTimeSlot } from './hooks/useUpdateTimeSlot'
+import { DAY_START, DAY_END, SLOT_MINUTES, resizeEnd, toMinutes, toTime } from './utils/timelineTime'
+
+const focusClasses = 'focus-visible:z-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700'
+
+interface TimelineTimeSlotProps {
+  slot: TimeSlot
+  limit: number
+  onError: (message: string | null) => void
+}
+
+export default function TimelineTimeSlot({ slot, limit, onError }: TimelineTimeSlotProps) {
+  const update = useUpdateTimeSlot()
+  const start = toMinutes(slot.starts)
+  const end = toMinutes(slot.ends)
+  const [preview, setPreview] = useState<number | null>(null)
+  const gesture = useRef<{ pointerId: number; y: number; end: number; scale: number; next: number } | null>(null)
+  const displayedEnd = preview ?? end
+  const maxEnd = resizeEnd(start, limit, limit)
+
+  function save(next: number) {
+    if (next === end) { setPreview(null); return }
+    setPreview(next)
+    update.mutate({ id: slot.id, params: { ends: toTime(next) } }, {
+      onSettled: () => setPreview(null),
+      onError: (error) => onError(`Could not resize ${slot.name || 'appointment'}. ${error.message}`),
+    })
+  }
+
+  function beginResize(event: PointerEvent<HTMLButtonElement>) {
+    if (update.isPending || !event.isPrimary || event.button !== 0 || event.pointerType === 'touch' || !window.matchMedia('(pointer: fine)').matches) return
+    const height = event.currentTarget.parentElement!.getBoundingClientRect().height
+    event.currentTarget.setPointerCapture(event.pointerId)
+    gesture.current = { pointerId: event.pointerId, y: event.clientY, end, scale: height / (end - start), next: end }
+    onError(null)
+    update.reset()
+  }
+
+  function moveResize(event: PointerEvent<HTMLButtonElement>) {
+    const drag = gesture.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    drag.next = resizeEnd(start, drag.end + (event.clientY - drag.y) / drag.scale, limit)
+    setPreview(drag.next)
+  }
+
+  function finishResize(event: PointerEvent<HTMLButtonElement>) {
+    const drag = gesture.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    gesture.current = null
+    save(drag.next)
+  }
+
+  function keyboardResize(event: KeyboardEvent<HTMLButtonElement>) {
+    const delta = { ArrowDown: SLOT_MINUTES, ArrowRight: SLOT_MINUTES, ArrowUp: -SLOT_MINUTES, ArrowLeft: -SLOT_MINUTES }[event.key]
+    if (delta === undefined && event.key !== 'Home' && event.key !== 'End') return
+    event.preventDefault()
+    if (update.isPending) return
+    onError(null)
+    update.reset()
+    save(resizeEnd(start, event.key === 'Home' ? start + SLOT_MINUTES : event.key === 'End' ? maxEnd : end + (delta ?? 0), limit))
+  }
+
+  return (
+    <article className="absolute [inset-inline:4rem_0] rounded-lg bg-blue-50" aria-busy={update.isPending}
+      style={{ insetBlockStart: `${(start - DAY_START) / (DAY_END - DAY_START) * 100}%`, blockSize: `${(displayedEnd - start) / (DAY_END - DAY_START) * 100}%` }}>
+      <Link className={`flex h-full min-w-0 flex-col justify-center gap-0.5 rounded-lg py-1 [padding-inline:0.75rem] [@media(pointer:fine)]:[padding-inline-end:3rem] text-sm active:bg-blue-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 ${focusClasses}`} to={`/calendar/edit?${new URLSearchParams({ date: slot.date, id: String(slot.id), view: 'timeline' })}`}
+        aria-haspopup="dialog" aria-label={`Edit ${slot.name || 'appointment'}, ${toTime(start)} to ${toTime(displayedEnd)}`}>
+        <strong className="overflow-clip text-ellipsis whitespace-nowrap">{slot.name || 'Appointment'}</strong>
+        <span className="text-[0.7rem] tabular-nums">{toTime(start)}–{toTime(displayedEnd)} · {displayedEnd - start} min{update.isPending ? ' · Saving…' : ''}</span>
+      </Link>
+      <button className={`absolute [inset-block-end:0] [inset-inline-end:0] hidden min-h-11 min-w-11 touch-none cursor-ns-resize place-items-center rounded-md text-blue-700 active:bg-blue-200 disabled:cursor-wait disabled:opacity-50 [@media(pointer:fine)]:grid [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 ${focusClasses}`} type="button" role="slider" aria-label={`Duration of ${slot.name || 'appointment'}`}
+        aria-valuemin={30} aria-valuemax={maxEnd - start} aria-valuenow={displayedEnd - start}
+        aria-valuetext={`${displayedEnd - start} minutes, ends at ${toTime(displayedEnd)}`} aria-orientation="vertical"
+        disabled={update.isPending} onKeyDown={keyboardResize} onPointerDown={beginResize} onPointerMove={moveResize} onPointerUp={finishResize}
+        onPointerCancel={() => { gesture.current = null; setPreview(null) }}
+        onLostPointerCapture={() => { if (gesture.current) { gesture.current = null; setPreview(null) } }}>
+        <span aria-hidden="true">↕</span>
+      </button>
+    </article>
+  )
+}

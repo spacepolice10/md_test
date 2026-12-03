@@ -3,12 +3,14 @@ import type { SlotDate, TimeSlot } from './api/time-slots'
 import CreateTimeSlotForm from './CreateTimeSlotForm'
 import EditTimeSlotForm from './EditTimeSlotForm'
 
-export type TimeSlotDialogData = { date: SlotDate } | { slot: TimeSlot }
+export type TimeSlotDialogData = { date: SlotDate; starts?: string; ends?: string } | { slot: TimeSlot }
 
 function useCalendarLocation() {
   const [searchParams] = useSearchParams()
   const params = new URLSearchParams(searchParams)
   params.delete('id')
+  params.delete('starts')
+  params.delete('ends')
   return { pathname: '/calendar', search: params.size ? `?${params}` : '' }
 }
 
@@ -20,7 +22,7 @@ export default function TimeSlotDialog() {
 
   return 'slot' in data
     ? <EditTimeSlotForm key={data.slot.id} slot={data.slot} onClose={onClose} />
-    : <CreateTimeSlotForm key={data.date} date={data.date} onClose={onClose} />
+    : <CreateTimeSlotForm key={`${data.date}-${data.starts}-${data.ends}`} date={data.date} starts={data.starts} ends={data.ends} onClose={onClose} />
 }
 
 export function TimeSlotDialogError() {

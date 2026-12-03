@@ -8,6 +8,7 @@ import App from './App.tsx'
 import Calendar from './Calendar.tsx'
 import TimeSlotDialog, { TimeSlotDialogError } from './TimeSlotDialog'
 import { timeSlotsApi } from './api/time-slots'
+import { parseTimelinePeriod } from './utils/timelineTime'
 import { formatDate, parseDate } from './utils/calendarDate'
 
 const queryClient = new QueryClient()
@@ -27,7 +28,7 @@ const router = createRouter([
             element: <TimeSlotDialog />,
             loader: ({ request }) => {
               const params = new URL(request.url).searchParams
-              return { date: formatDate(parseDate(params.get('date')) ?? new Date()) }
+              return { date: formatDate(parseDate(params.get('date')) ?? new Date()), ...parseTimelinePeriod(params.get('starts'), params.get('ends')) }
             },
           },
           {

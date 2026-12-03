@@ -15,7 +15,7 @@ export default function Schedule({ date }: ScheduleProps) {
       <div className="flex items-center justify-between gap-3">
         <h2 id="schedule-title" className="text-lg font-semibold">Schedule</h2>
         <Link
-          to={`/calendar/create?${new URLSearchParams({ date })}`}
+          to={`/calendar/create?${new URLSearchParams({ date, view: 'list' })}`}
           className="grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-md border border-gray-300 text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-200 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-50"
           aria-label="Create appointment"
           aria-haspopup="dialog"
@@ -35,7 +35,7 @@ export default function Schedule({ date }: ScheduleProps) {
       {slots?.length === 0 && <p className="text-sm text-gray-500" role="status">No time slots for this date.</p>}
       {slots && slots.length > 0 && (
         <ul className="flex flex-col gap-2">
-          {slots.map((slot) => <li key={slot.id}><TimeSlot slot={slot} to={`/calendar/edit?${new URLSearchParams({ date, id: String(slot.id) })}`} /></li>)}
+          {slots.map((slot) => <li key={slot.id}><TimeSlot slot={slot} to={`/calendar/edit?${new URLSearchParams({ date, id: String(slot.id), view: 'list' })}`} /></li>)}
         </ul>
       )}
     </section>

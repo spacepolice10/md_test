@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { Outlet, useSearchParams } from 'react-router'
 import { formatDate, parseDate } from './utils/calendarDate'
 import Schedule from './Schedule'
+import TimelineSchedule from './TimelineSchedule'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' })
@@ -105,7 +106,15 @@ export default function Calendar() {
           </svg>
         </button>
       </div>
-      <Schedule date={selectedValue} />
+      <div className="flex gap-1 rounded-xl border border-gray-200 bg-gray-100 p-1 [margin-block-start:1rem]" role="group" aria-label="Schedule view">
+        {['timeline', 'list'].map((view) => (
+          <button key={view} type="button" className="min-h-11 flex-1 cursor-pointer rounded-lg text-gray-600 aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-50" aria-pressed={(searchParams.get('view') ?? 'timeline') === view}
+            onClick={() => setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set('view', view); return next })}>
+            {view === 'timeline' ? 'Timeline' : 'List'}
+          </button>
+        ))}
+      </div>
+      {searchParams.get('view') === 'list' ? <Schedule date={selectedValue} /> : <TimelineSchedule key={selectedValue} date={selectedValue} />}
       <Outlet />
     </section>
   )

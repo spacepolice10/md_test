@@ -1,19 +1,21 @@
-import type { SlotDate } from './api/time-slots'
+import type { SlotDate, SlotTime } from './api/time-slots'
 import { useCreateTimeSlot } from './hooks/useCreateTimeSlot'
 import TimeSlotForm from './TimeSlotForm'
 
 interface CreateTimeSlotFormProps {
   date: SlotDate
+  starts?: SlotTime
+  ends?: SlotTime
   onClose: () => void
 }
 
-export default function CreateTimeSlotForm({ date, onClose }: CreateTimeSlotFormProps) {
+export default function CreateTimeSlotForm({ date, starts = '09:00', ends = '09:30', onClose }: CreateTimeSlotFormProps) {
   const mutation = useCreateTimeSlot()
 
   return (
     <TimeSlotForm
       title="New appointment"
-      values={{ date, starts: '09:00', ends: '09:30' }}
+      values={{ date, starts, ends }}
       submitLabel="Create appointment"
       pendingLabel="Creating…"
       isPending={mutation.isPending}
