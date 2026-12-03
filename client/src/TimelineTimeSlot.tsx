@@ -1,7 +1,12 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useMutationState } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import type { TimeSlot } from './api/apis'
-import { useUpdateTimeSlot } from './hooks/useUpdateTimeSlot'
+import {
+  updateTimeSlotMutationKey,
+  useUpdateTimeSlot,
+  type UpdateTimeSlotVariables,
+} from './hooks/useUpdateTimeSlot'
 import {
   DAY_START,
   DAY_END,
@@ -26,8 +31,20 @@ export default function TimelineTimeSlot({
   onError,
 }: TimelineTimeSlotProps) {
   const update = useUpdateTimeSlot()
-  // Query structural sharing keeps this reference until confirmed data changes.
-  const [initialSlot] = useState(slot)
+  const saves = useMutationState({
+    filters: { mutationKey: updateTimeSlotMutationKey, status: 'success' },
+    select: (mutation) => ({
+      id: (mutation.state.variables as UpdateTimeSlotVariables | undefined)?.id,
+      at: mutation.state.submittedAt,
+    }),
+  })
+  // Ignore updates that succeeded before this booking was shown.
+  const [seenAt] = useState(
+    () => saves.findLast((save) => save.id === slot.id)?.at ?? 0,
+  )
+  const saved = saves.findLast(
+    (save) => save.id === slot.id && save.at > seenAt,
+  )
   const start = toMinutes(slot.starts)
   const end = toMinutes(slot.ends)
   const [preview, setPreview] = useState<number | null>(null)
@@ -153,9 +170,9 @@ export default function TimelineTimeSlot({
           <strong className="min-w-0 overflow-clip text-ellipsis whitespace-nowrap">
             {slot.name || 'Appointment'}
           </strong>
-          {slot !== initialSlot && (
+          {saved && (
             <span
-              key={JSON.stringify(slot)}
+              key={saved.at}
               role="status"
               className="ms-auto shrink-0 animate-saved rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800"
             >
