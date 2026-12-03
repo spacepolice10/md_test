@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+
+# Give each app its own process group so cleanup also stops npm's children.
+set -m
+server_pid=
+client_pid=
+
+cleanup() {
+  trap '' INT TERM
+  for pid in "$server_pid" "$client_pid"; do
+    if [[ -n "$pid" ]]; then
+      kill -TERM -- "-$pid" 2>/dev/null || true
+    fi
+  done
+  wait 2>/dev/null || true
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+(
+  cd "$ROOT/server"
+  exec bin/rails server
+) &
+server_pid=$!
+
+(
+  cd "$ROOT/client"
+  exec npm run dev
+) &
+client_pid=$!
+
+echo "Starting Rails (http://localhost:3000) and Vite (http://localhost:5173)."
+echo "Press Ctrl+C to stop both."
+
+# macOS ships Bash 3.2, which does not support wait -n.
+while kill -0 "$server_pid" 2>/dev/null && kill -0 "$client_pid" 2>/dev/null; do
+  sleep 1
+done
+
+if ! kill -0 "$server_pid" 2>/dev/null; then
+  wait "$server_pid"
+else
+  wait "$client_pid"
+fi
