@@ -2,7 +2,7 @@ import {
   timeSlotsApi,
   type UpdateTimeSlotInput,
   type TimeSlotRequestOptions,
-} from './time-slots'
+} from './apis'
 
 export function updateTimeSlot(
   id: number,

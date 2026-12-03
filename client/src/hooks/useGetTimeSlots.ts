@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { getTimeSlots } from '../api/getTimeSlots'
-import type { ListTimeSlotsQuery } from '../api/time-slots'
+import type { ListTimeSlotsQuery } from '../api/apis'
 
 export function getTimeSlotsQueryOptions(params: ListTimeSlotsQuery = {}) {
   return queryOptions({

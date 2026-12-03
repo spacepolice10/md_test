@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import type { SlotDate } from './api/time-slots'
+import type { SlotDate } from './api/apis'
 import { useGetTimeSlots } from './hooks/useGetTimeSlots'
 import TimeSlot from './TimeSlot'
 

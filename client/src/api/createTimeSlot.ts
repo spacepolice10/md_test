@@ -2,7 +2,7 @@ import {
   timeSlotsApi,
   type CreateTimeSlotInput,
   type TimeSlotRequestOptions,
-} from './time-slots'
+} from './apis'
 
 export function createTimeSlot(
   params: CreateTimeSlotInput,

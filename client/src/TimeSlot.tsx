@@ -1,5 +1,5 @@
 import { Link, type To } from 'react-router'
-import type { TimeSlot as TimeSlotData } from './api/time-slots'
+import type { TimeSlot as TimeSlotData } from './api/apis'
 
 interface TimeSlotProps {
   slot: TimeSlotData

@@ -5,7 +5,7 @@ import {
   useRouteError,
   useSearchParams,
 } from 'react-router'
-import type { SlotDate, TimeSlot } from './api/time-slots'
+import type { SlotDate, TimeSlot } from './api/apis'
 import CreateTimeSlotForm from './CreateTimeSlotForm'
 import EditTimeSlotForm from './EditTimeSlotForm'
 

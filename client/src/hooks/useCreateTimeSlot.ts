@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createTimeSlot } from '../api/createTimeSlot'
-import { TimeSlotsApiError, type CreateTimeSlotInput } from '../api/time-slots'
+import { TimeSlotsApiError, type CreateTimeSlotInput } from '../api/apis'
 
 export function useCreateTimeSlot() {
   const queryClient = useQueryClient()

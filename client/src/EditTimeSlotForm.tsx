@@ -1,4 +1,4 @@
-import type { TimeSlot } from './api/time-slots'
+import type { TimeSlot } from './api/apis'
 import { useUpdateTimeSlot } from './hooks/useUpdateTimeSlot'
 import { useDeleteTimeSlot } from './hooks/useDeleteTimeSlot'
 import TimeSlotForm from './TimeSlotForm'

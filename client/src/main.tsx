@@ -11,7 +11,7 @@ import './index.css'
 import App from './App.tsx'
 import Calendar from './Calendar.tsx'
 import TimeSlotDialog, { TimeSlotDialogError } from './TimeSlotDialog'
-import { timeSlotsApi } from './api/time-slots'
+import { timeSlotsApi } from './api/apis'
 import { parseTimelinePeriod } from './utils/timelineTime'
 import { formatDate, parseDate } from './utils/calendarDate'
 

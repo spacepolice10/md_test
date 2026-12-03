@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { CreateTimeSlotInput, TimeSlotApiError } from './api/time-slots'
+import type { CreateTimeSlotInput, TimeSlotApiError } from './api/apis'
 
 export type TimeSlotFieldError = Pick<TimeSlotApiError, 'field' | 'message'>
 

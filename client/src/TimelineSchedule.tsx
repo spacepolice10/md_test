@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { PlusIcon, SunIcon } from '@phosphor-icons/react'
-import type { SlotDate } from './api/time-slots'
+import type { SlotDate } from './api/apis'
 import { useGetTimeSlots } from './hooks/useGetTimeSlots'
 import TimelineTimeSlot from './TimelineTimeSlot'
 import { useUpdateTimeSlot } from './hooks/useUpdateTimeSlot'

@@ -94,17 +94,25 @@ function isErrorResponse(value: unknown): value is TimeSlotErrorResponse {
   )
 }
 
-/** Defaults to same-origin requests. Supply a base URL for other API deployments. */
-export function createTimeSlotsApi(baseUrl = '') {
-  const collectionUrl = `${baseUrl.replace(/\/$/, '')}/time_slots`
+/** Same-origin by default; set only an API origin or path prefix here. */
+export const BASE_URL = ''
 
-  async function request<T>(url: string, init: RequestInit): Promise<T> {
-    const response = await fetch(url, {
+/** Build a shared transport; each caller supplies its resource path and method. */
+export function createApi(baseUrl = BASE_URL) {
+  const prefix = baseUrl.replace(/\/+$/, '')
+
+  return async function request<T>(
+    path: string,
+    init: RequestInit,
+  ): Promise<T> {
+    const headers = new Headers(init.headers)
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json')
+    if (init.body && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json')
+    }
+    const response = await fetch(`${prefix}/${path.replace(/^\/+/, '')}`, {
       ...init,
-      headers: {
-        Accept: 'application/json',
-        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      },
+      headers,
     })
     if (!response.ok) {
       // A proxy or unavailable server can return HTML or an empty error body.
@@ -118,6 +126,10 @@ export function createTimeSlotsApi(baseUrl = '') {
     if (response.status === 204) return undefined as T
     return response.json() as Promise<T>
   }
+}
+
+export function createTimeSlotsApi(baseUrl = BASE_URL) {
+  const request = createApi(baseUrl)
 
   return {
     list(
@@ -126,13 +138,16 @@ export function createTimeSlotsApi(baseUrl = '') {
     ): Promise<TimeSlot[]> {
       const search = new URLSearchParams()
       if (query.date !== undefined) search.set('date', query.date)
-      return request(`${collectionUrl}${search.size ? `?${search}` : ''}`, {
-        method: 'GET',
-        signal: options.signal,
-      })
+      return request<TimeSlot[]>(
+        `/time_slots${search.size ? `?${search}` : ''}`,
+        {
+          method: 'GET',
+          signal: options.signal,
+        },
+      )
     },
     get(id: number, options: TimeSlotRequestOptions = {}): Promise<TimeSlot> {
-      return request(`${collectionUrl}/${encodeURIComponent(id)}`, {
+      return request<TimeSlot>(`/time_slots/${encodeURIComponent(id)}`, {
         method: 'GET',
         signal: options.signal,
       })
@@ -142,7 +157,7 @@ export function createTimeSlotsApi(baseUrl = '') {
       options: TimeSlotRequestOptions = {},
     ): Promise<TimeSlot> {
       const body: CreateTimeSlotRequest = { time_slot: input }
-      return request(collectionUrl, {
+      return request<TimeSlot>('/time_slots', {
         method: 'POST',
         body: JSON.stringify(body),
         signal: options.signal,
@@ -154,14 +169,14 @@ export function createTimeSlotsApi(baseUrl = '') {
       options: TimeSlotRequestOptions = {},
     ): Promise<TimeSlot> {
       const body: UpdateTimeSlotRequest = { time_slot: input }
-      return request(`${collectionUrl}/${encodeURIComponent(id)}`, {
+      return request<TimeSlot>(`/time_slots/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         body: JSON.stringify(body),
         signal: options.signal,
       })
     },
     delete(id: number, options: TimeSlotRequestOptions = {}): Promise<void> {
-      return request(`${collectionUrl}/${encodeURIComponent(id)}`, {
+      return request<void>(`/time_slots/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         signal: options.signal,
       })

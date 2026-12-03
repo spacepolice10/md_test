@@ -1,4 +1,4 @@
-import { timeSlotsApi, type TimeSlotRequestOptions } from './time-slots'
+import { timeSlotsApi, type TimeSlotRequestOptions } from './apis'
 
 export function deleteTimeSlot(
   id: number,

@@ -2,7 +2,7 @@ import {
   timeSlotsApi,
   type ListTimeSlotsQuery,
   type TimeSlotRequestOptions,
-} from './time-slots'
+} from './apis'
 
 export function getTimeSlots(
   params: ListTimeSlotsQuery = {},

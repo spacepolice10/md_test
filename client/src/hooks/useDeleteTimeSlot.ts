@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteTimeSlot } from '../api/deleteTimeSlot'
-import { TimeSlotsApiError } from '../api/time-slots'
+import { TimeSlotsApiError } from '../api/apis'
 
 export function useDeleteTimeSlot() {
   const queryClient = useQueryClient()

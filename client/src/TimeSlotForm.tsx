@@ -3,7 +3,7 @@ import {
   TimeSlotsApiError,
   type CreateTimeSlotInput,
   type TimeSlotApiError,
-} from './api/time-slots'
+} from './api/apis'
 import TimeSlotFields, { type TimeSlotFieldError } from './TimeSlotFields'
 
 interface TimeSlotFormProps {

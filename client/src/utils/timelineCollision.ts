@@ -1,4 +1,4 @@
-import type { TimeSlot } from '../api/time-slots'
+import type { TimeSlot } from '../api/apis'
 import { DAY_END, DAY_START, SLOT_MINUTES, toMinutes } from './timelineTime'
 
 export interface TimelinePeriod {

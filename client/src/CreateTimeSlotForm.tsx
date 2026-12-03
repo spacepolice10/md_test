@@ -1,4 +1,4 @@
-import type { SlotDate, SlotTime } from './api/time-slots'
+import type { SlotDate, SlotTime } from './api/apis'
 import { useCreateTimeSlot } from './hooks/useCreateTimeSlot'
 import TimeSlotForm from './TimeSlotForm'
 

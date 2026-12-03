@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import type { TimeSlot } from './api/time-slots'
+import type { TimeSlot } from './api/apis'
 import { useUpdateTimeSlot } from './hooks/useUpdateTimeSlot'
 import {
   DAY_START,
