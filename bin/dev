@@ -24,17 +24,34 @@ trap 'exit 143' TERM
 
 (
   cd "$ROOT/server"
-  exec bin/rails server
+  exec bin/rails server --binding 0.0.0.0 --port 3000
 ) &
 server_pid=$!
 
 (
   cd "$ROOT/client"
-  exec npm run dev
+  exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
 ) &
 client_pid=$!
 
 echo "Starting Rails (http://localhost:3000) and Vite (http://localhost:5173)."
+echo "Both servers listen on all network interfaces."
+lan_ip=
+if command -v ipconfig >/dev/null 2>&1; then
+  default_interface=$(route -n get default 2>/dev/null | awk '/interface:/ {print $2; exit}' || true)
+  for interface in $default_interface en0 en1; do
+    lan_ip=$(ipconfig getifaddr "$interface" 2>/dev/null || true)
+    [[ -n "$lan_ip" ]] && break
+  done
+elif command -v hostname >/dev/null 2>&1; then
+  lan_ip=$(hostname -I 2>/dev/null | awk '{print $1}' || true)
+fi
+if [[ -n "$lan_ip" ]]; then
+  echo "On another device on the same Wi-Fi, open http://$lan_ip:5173"
+else
+  echo "On another device on the same Wi-Fi, open http://<this-computer-LAN-IP>:5173"
+fi
+echo "API requests go through Vite, so other devices only need the client URL."
 echo "Press Ctrl+C to stop both."
 
 # macOS ships Bash 3.2, which does not support wait -n.

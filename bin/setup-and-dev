@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+
+(
+  cd "$ROOT/server"
+  bundle install
+  bin/rails db:prepare
+)
+
+(
+  cd "$ROOT/client"
+  npm install
+)
+
+exec "$ROOT/bin/dev"

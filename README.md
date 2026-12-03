@@ -50,18 +50,30 @@ npm install
 cd ..
 ```
 
-Start both apps from the project root:
+Install dependencies, prepare the database, and start both apps in one command:
+
+```sh
+bin/setup-and-dev
+```
+
+For subsequent runs, start both apps without reinstalling dependencies:
 
 ```sh
 bin/dev
 ```
+
+Both apps listen on `0.0.0.0`. The launcher prints a network URL such as
+`http://192.168.1.20:5173`; open it from another device on the same Wi-Fi.
+API requests are proxied through Vite, so the browser uses that same address.
+Allow incoming connections if your OS firewall prompts. Guest Wi-Fi/client isolation
+can prevent devices from reaching each other.
 
 Press Ctrl+C to stop both apps. If either app exits, the script stops the other
 and returns the exiting app's status. The script also works from other directories.
 
 Rails runs at http://localhost:3000. Its built-in health endpoint is `/up`.
 Vite runs at http://localhost:5173. Vite proxies `/time_slots` requests to Rails at `http://localhost:3000` during development.
-If Ruby is managed by mise, run the setup commands and `bin/dev` through `mise exec --`.
+If Ruby is managed by mise, run the setup commands, `bin/setup-and-dev`, and `bin/dev` through `mise exec --`.
 
 ## Checks
 
