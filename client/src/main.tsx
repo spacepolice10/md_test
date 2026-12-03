@@ -1,6 +1,10 @@
 import { StrictMode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createBrowserRouter as createRouter, Link, redirect } from 'react-router'
+import {
+  createBrowserRouter as createRouter,
+  Link,
+  redirect,
+} from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -17,8 +21,20 @@ const router = createRouter([
   {
     element: <App />,
     children: [
-      { path: '/', loader: ({ request }) => redirect(`/calendar${new URL(request.url).search}`) },
-      { path: '/about', element: <><h1 className="text-3xl font-semibold">About</h1><p className="my-4">A minimal Vite app with React Router.</p></> },
+      {
+        path: '/',
+        loader: ({ request }) =>
+          redirect(`/calendar${new URL(request.url).search}`),
+      },
+      {
+        path: '/about',
+        element: (
+          <>
+            <h1 className="text-3xl font-semibold">About</h1>
+            <p className="my-4">A minimal Vite app with React Router.</p>
+          </>
+        ),
+      },
       {
         path: '/calendar',
         element: <Calendar />,
@@ -28,7 +44,13 @@ const router = createRouter([
             element: <TimeSlotDialog />,
             loader: ({ request }) => {
               const params = new URL(request.url).searchParams
-              return { date: formatDate(parseDate(params.get('date')) ?? new Date()), ...parseTimelinePeriod(params.get('starts'), params.get('ends')) }
+              return {
+                date: formatDate(parseDate(params.get('date')) ?? new Date()),
+                ...parseTimelinePeriod(
+                  params.get('starts'),
+                  params.get('ends'),
+                ),
+              }
             },
           },
           {
@@ -51,7 +73,15 @@ const router = createRouter([
           },
         ],
       },
-      { path: '*', element: <><h1 className="text-3xl font-semibold">Page not found</h1><Link to="/">Go home</Link></> },
+      {
+        path: '*',
+        element: (
+          <>
+            <h1 className="text-3xl font-semibold">Page not found</h1>
+            <Link to="/">Go home</Link>
+          </>
+        ),
+      },
     ],
   },
 ])

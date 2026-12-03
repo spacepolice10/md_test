@@ -22,9 +22,15 @@ export interface CreateTimeSlotInput {
 
 /** PATCH accepts only the fields being changed. */
 export type UpdateTimeSlotInput = Partial<CreateTimeSlotInput>
-export interface CreateTimeSlotRequest { time_slot: CreateTimeSlotInput }
-export interface UpdateTimeSlotRequest { time_slot: UpdateTimeSlotInput }
-export interface ListTimeSlotsQuery { date?: SlotDate }
+export interface CreateTimeSlotRequest {
+  time_slot: CreateTimeSlotInput
+}
+export interface UpdateTimeSlotRequest {
+  time_slot: UpdateTimeSlotInput
+}
+export interface ListTimeSlotsQuery {
+  date?: SlotDate
+}
 
 export type TimeSlotErrorCode =
   | 'blank'
@@ -46,8 +52,12 @@ export interface TimeSlotApiError {
   message: string
 }
 
-export interface TimeSlotErrorResponse { errors: TimeSlotApiError[] }
-export interface TimeSlotRequestOptions { signal?: AbortSignal }
+export interface TimeSlotErrorResponse {
+  errors: TimeSlotApiError[]
+}
+export interface TimeSlotRequestOptions {
+  signal?: AbortSignal
+}
 
 /** Non-2xx HTTP response. Network failures and cancellation retain native fetch errors. */
 export class TimeSlotsApiError extends Error {
@@ -55,7 +65,10 @@ export class TimeSlotsApiError extends Error {
   readonly errors: TimeSlotApiError[]
 
   constructor(status: number, errors: TimeSlotApiError[] = []) {
-    super(errors.map((error) => error.message).join('; ') || `Request failed (HTTP ${status})`)
+    super(
+      errors.map((error) => error.message).join('; ') ||
+        `Request failed (HTTP ${status})`,
+    )
     this.name = 'TimeSlotsApiError'
     this.status = status
     this.errors = errors
@@ -63,12 +76,21 @@ export class TimeSlotsApiError extends Error {
 }
 
 function isErrorResponse(value: unknown): value is TimeSlotErrorResponse {
-  if (typeof value !== 'object' || value === null || !('errors' in value)) return false
-  return Array.isArray(value.errors) && value.errors.every((error: unknown) =>
-    typeof error === 'object' && error !== null &&
-    'field' in error && typeof error.field === 'string' &&
-    'code' in error && typeof error.code === 'string' &&
-    'message' in error && typeof error.message === 'string',
+  if (typeof value !== 'object' || value === null || !('errors' in value))
+    return false
+  return (
+    Array.isArray(value.errors) &&
+    value.errors.every(
+      (error: unknown) =>
+        typeof error === 'object' &&
+        error !== null &&
+        'field' in error &&
+        typeof error.field === 'string' &&
+        'code' in error &&
+        typeof error.code === 'string' &&
+        'message' in error &&
+        typeof error.message === 'string',
+    )
   )
 }
 
@@ -87,7 +109,10 @@ export function createTimeSlotsApi(baseUrl = '') {
     if (!response.ok) {
       // A proxy or unavailable server can return HTML or an empty error body.
       const body: unknown = await response.json().catch(() => null)
-      throw new TimeSlotsApiError(response.status, isErrorResponse(body) ? body.errors : [])
+      throw new TimeSlotsApiError(
+        response.status,
+        isErrorResponse(body) ? body.errors : [],
+      )
     }
     // DELETE responds with 204 and must not be parsed as JSON.
     if (response.status === 204) return undefined as T
@@ -95,24 +120,51 @@ export function createTimeSlotsApi(baseUrl = '') {
   }
 
   return {
-    list(query: ListTimeSlotsQuery = {}, options: TimeSlotRequestOptions = {}): Promise<TimeSlot[]> {
+    list(
+      query: ListTimeSlotsQuery = {},
+      options: TimeSlotRequestOptions = {},
+    ): Promise<TimeSlot[]> {
       const search = new URLSearchParams()
       if (query.date !== undefined) search.set('date', query.date)
-      return request(`${collectionUrl}${search.size ? `?${search}` : ''}`, { method: 'GET', signal: options.signal })
+      return request(`${collectionUrl}${search.size ? `?${search}` : ''}`, {
+        method: 'GET',
+        signal: options.signal,
+      })
     },
     get(id: number, options: TimeSlotRequestOptions = {}): Promise<TimeSlot> {
-      return request(`${collectionUrl}/${encodeURIComponent(id)}`, { method: 'GET', signal: options.signal })
+      return request(`${collectionUrl}/${encodeURIComponent(id)}`, {
+        method: 'GET',
+        signal: options.signal,
+      })
     },
-    create(input: CreateTimeSlotInput, options: TimeSlotRequestOptions = {}): Promise<TimeSlot> {
+    create(
+      input: CreateTimeSlotInput,
+      options: TimeSlotRequestOptions = {},
+    ): Promise<TimeSlot> {
       const body: CreateTimeSlotRequest = { time_slot: input }
-      return request(collectionUrl, { method: 'POST', body: JSON.stringify(body), signal: options.signal })
+      return request(collectionUrl, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        signal: options.signal,
+      })
     },
-    update(id: number, input: UpdateTimeSlotInput, options: TimeSlotRequestOptions = {}): Promise<TimeSlot> {
+    update(
+      id: number,
+      input: UpdateTimeSlotInput,
+      options: TimeSlotRequestOptions = {},
+    ): Promise<TimeSlot> {
       const body: UpdateTimeSlotRequest = { time_slot: input }
-      return request(`${collectionUrl}/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body), signal: options.signal })
+      return request(`${collectionUrl}/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+        signal: options.signal,
+      })
     },
     delete(id: number, options: TimeSlotRequestOptions = {}): Promise<void> {
-      return request(`${collectionUrl}/${encodeURIComponent(id)}`, { method: 'DELETE', signal: options.signal })
+      return request(`${collectionUrl}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        signal: options.signal,
+      })
     },
   }
 }

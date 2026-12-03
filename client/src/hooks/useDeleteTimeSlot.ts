@@ -6,11 +6,13 @@ export function useDeleteTimeSlot() {
   const queryClient = useQueryClient()
   const mutation = useMutation({
     mutationFn: (id: number) => deleteTimeSlot(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['time-slots'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['time-slots'] }),
   })
 
   return {
     ...mutation,
-    validationErrors: mutation.error instanceof TimeSlotsApiError ? mutation.error.errors : [],
+    validationErrors:
+      mutation.error instanceof TimeSlotsApiError ? mutation.error.errors : [],
   }
 }

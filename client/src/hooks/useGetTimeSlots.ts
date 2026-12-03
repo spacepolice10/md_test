@@ -5,7 +5,8 @@ import type { ListTimeSlotsQuery } from '../api/time-slots'
 export function getTimeSlotsQueryOptions(params: ListTimeSlotsQuery = {}) {
   return queryOptions({
     queryKey: ['time-slots', { date: params.date }] as const,
-    queryFn: ({ queryKey: [, query], signal }) => getTimeSlots(query, { signal }),
+    queryFn: ({ queryKey: [, query], signal }) =>
+      getTimeSlots(query, { signal }),
   })
 }
 

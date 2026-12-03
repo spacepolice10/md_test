@@ -8,7 +8,10 @@ interface EditTimeSlotFormProps {
   onClose: () => void
 }
 
-export default function EditTimeSlotForm({ slot, onClose }: EditTimeSlotFormProps) {
+export default function EditTimeSlotForm({
+  slot,
+  onClose,
+}: EditTimeSlotFormProps) {
   const update = useUpdateTimeSlot()
   const removal = useDeleteTimeSlot()
   const failed = removal.isError ? removal : update
@@ -23,8 +26,13 @@ export default function EditTimeSlotForm({ slot, onClose }: EditTimeSlotFormProp
       isDeleting={removal.isPending}
       error={failed.error}
       validationErrors={failed.validationErrors}
-      reset={() => { update.reset(); removal.reset() }}
-      onSubmit={(params, close) => update.mutate({ id: slot.id, params }, { onSuccess: close })}
+      reset={() => {
+        update.reset()
+        removal.reset()
+      }}
+      onSubmit={(params, close) =>
+        update.mutate({ id: slot.id, params }, { onSuccess: close })
+      }
       onDelete={(close) => removal.mutate(slot.id, { onSuccess: close })}
       onClose={onClose}
     />

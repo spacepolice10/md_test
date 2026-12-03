@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      "/time_slots": "http://localhost:3000",
+      '/time_slots': 'http://localhost:3000',
     },
   },
 })

@@ -14,7 +14,11 @@ export default function TimeSlot({ slot, to }: TimeSlotProps) {
       aria-label={`Edit ${slot.name || 'appointment'}, ${slot.starts.slice(0, 5)} to ${slot.ends.slice(0, 5)}`}
       aria-haspopup="dialog"
     >
-      {slot.name && <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{slot.name}</span>}
+      {slot.name && (
+        <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+          {slot.name}
+        </span>
+      )}
       <span className="flex shrink-0 items-center gap-1">
         <time dateTime={slot.starts}>{slot.starts.slice(0, 5)}</time>
         <span aria-hidden="true">–</span>

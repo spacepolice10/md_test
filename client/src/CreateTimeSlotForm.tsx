@@ -9,7 +9,12 @@ interface CreateTimeSlotFormProps {
   onClose: () => void
 }
 
-export default function CreateTimeSlotForm({ date, starts = '09:00', ends = '09:30', onClose }: CreateTimeSlotFormProps) {
+export default function CreateTimeSlotForm({
+  date,
+  starts = '09:00',
+  ends = '09:30',
+  onClose,
+}: CreateTimeSlotFormProps) {
   const mutation = useCreateTimeSlot()
 
   return (
@@ -22,7 +27,9 @@ export default function CreateTimeSlotForm({ date, starts = '09:00', ends = '09:
       error={mutation.error}
       validationErrors={mutation.validationErrors}
       reset={mutation.reset}
-      onSubmit={(params, close) => mutation.mutate(params, { onSuccess: close })}
+      onSubmit={(params, close) =>
+        mutation.mutate(params, { onSuccess: close })
+      }
       onClose={onClose}
     />
   )

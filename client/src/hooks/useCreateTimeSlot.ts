@@ -7,7 +7,8 @@ export function useCreateTimeSlot() {
 
   const mutation = useMutation({
     mutationFn: (params: CreateTimeSlotInput) => createTimeSlot(params),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['time-slots'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['time-slots'] }),
     onError: (error) => {
       if (error instanceof TimeSlotsApiError && error.status === 409) {
         return queryClient.invalidateQueries({ queryKey: ['time-slots'] })
@@ -17,6 +18,7 @@ export function useCreateTimeSlot() {
 
   return {
     ...mutation,
-    validationErrors: mutation.error instanceof TimeSlotsApiError ? mutation.error.errors : [],
+    validationErrors:
+      mutation.error instanceof TimeSlotsApiError ? mutation.error.errors : [],
   }
 }
