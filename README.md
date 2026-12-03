@@ -3,6 +3,11 @@
 - `server`: official Rails API-only scaffold (`rails new server --api`), SQLite.
 - `client`: Vite React + TypeScript, Tailwind CSS v4 via the official Vite plugin, and React Router routes at `/`, `/about`, and `/calendar`.
 
+The `/calendar` route renders the full-page schedule with a floating `DatePicker` at the bottom.
+On touch devices, the picker defaults to one week; its upward chevron expands the month and month switcher.
+Selecting a date collapses it back to the week. Desktop uses a compact, expanded month picker in the bottom corner.
+A shortcut beside the timeline shows tomorrow’s booking count and opens that day.
+
 The calendar reads the selected date from `/calendar?date=YYYY-MM-DD`.
 Missing or invalid dates default to today and show the current month. Day selection
 and the month switcher update the URL, so browser back/forward restores the selection.
@@ -58,6 +63,7 @@ bin/rails test
 
 ```sh
 cd client
+npm run format:check
 npm run lint
 npm run build
 ```

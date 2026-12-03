@@ -13,16 +13,13 @@ export default function Schedule({ date }: ScheduleProps) {
   return (
     <section
       className="[margin-block-start:1.5rem] flex flex-col gap-3"
-      aria-labelledby="schedule-title"
+      aria-label="Schedule"
       aria-busy={isPending}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id="schedule-title" className="text-lg font-semibold">
-          Schedule
-        </h2>
         <Link
           to={`/calendar/create?${new URLSearchParams({ date, view: 'list' })}`}
-          className="grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-md border border-gray-300 text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-200 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-50"
+          className="flex min-h-11 min-w-11 cursor-pointer place-items-center gap-4 rounded-md border border-gray-300 px-2 text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-200 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-50"
           aria-label="Create appointment"
           aria-haspopup="dialog"
         >
@@ -36,6 +33,7 @@ export default function Schedule({ date }: ScheduleProps) {
           >
             <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z" />
           </svg>
+          Book a slot
         </Link>
       </div>
       {isPending && (

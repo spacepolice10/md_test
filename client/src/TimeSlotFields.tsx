@@ -32,14 +32,7 @@ export default function TimeSlotFields({
 
   return (
     <>
-      <p id={`${id}-help`} className="text-sm text-gray-500">
-        09:00–18:00 UTC. Appointments last 30 minutes to 2 hours.
-      </p>
-      <fieldset
-        className="flex min-w-0 flex-col gap-4"
-        disabled={disabled}
-        aria-describedby={`${id}-help`}
-      >
+      <fieldset className="flex min-w-0 flex-col gap-4" disabled={disabled}>
         <label className="flex flex-col gap-1 text-sm font-medium">
           Name (optional)
           <input

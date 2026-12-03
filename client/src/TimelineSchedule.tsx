@@ -25,7 +25,6 @@ interface TimelineScheduleProps {
 export default function TimelineSchedule({ date }: TimelineScheduleProps) {
   const { data: slots, isPending, isError, error } = useGetTimeSlots({ date })
   const [resizeError, setResizeError] = useState<string | null>(null)
-  const titleId = useId()
   const helpId = useId()
   const sorted = [...(slots ?? [])].sort(
     (a, b) => toMinutes(a.starts) - toMinutes(b.starts),
@@ -38,15 +37,9 @@ export default function TimelineSchedule({ date }: TimelineScheduleProps) {
   return (
     <section
       className="[margin-block-start:1.5rem] flex flex-col gap-3"
-      aria-labelledby={titleId}
+      aria-label="Schedule"
       aria-busy={isPending}
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={titleId} className="text-lg font-semibold">
-          Schedule
-        </h2>
-        <span className="text-xs text-gray-600">09:00–18:00 UTC</span>
-      </header>
       <p id={helpId} className="text-xs leading-relaxed text-gray-600">
         Tap an open slot to book, or an appointment to edit its time.
         <span className="hidden [@media(pointer:fine)]:inline">

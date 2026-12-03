@@ -1,28 +1,33 @@
 @import 'tailwindcss';
 
-@layer base {
-  :root {
-    font-family: system-ui, sans-serif;
-    color: oklch(25% 0 none);
-    background: oklch(99% 0 none);
-    overflow-wrap: break-word;
-  }
+@theme {
+  --font-app: system-ui, sans-serif;
 
-  body {
-    margin: 0;
-    padding-block: 2rem;
-    padding-inline: 1.5rem;
-    min-block-size: 100svh;
-  }
+  --color-canvas: oklch(99% 0 none);
+  --color-foreground: oklch(25% 0 none);
+  --color-link: oklch(45% 0.18 260);
+  --color-link-active: oklch(30% 0.18 260);
+  --color-picker-border: oklch(90% 0 none);
 
-  a {
-    color: oklch(45% 0.18 260);
-  }
-  a:active {
-    color: oklch(30% 0.18 260);
-  }
-  a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
+  --spacing-page-gutter: clamp(1rem, 4vi, 4rem);
+  --spacing-page-start: clamp(1.5rem, 4vi, 3rem);
+  --spacing-schedule-clearance: calc(13rem + env(safe-area-inset-bottom, 0px));
+  --spacing-picker-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  --spacing-picker-available: calc(
+    100dvh - 6rem - env(safe-area-inset-bottom, 0px)
+  );
+
+  --shadow-picker: 0 8px 40px oklch(20% 0 none / 0.14);
+}
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns:
+    [full-width-start] minmax(var(--spacing-page-gutter), 1fr)
+    [content-start] min(100% - var(--spacing-page-gutter) * 2, 48rem)
+    [content-end] minmax(var(--spacing-page-gutter), 1fr) [full-width-end];
+}
+
+.calendar-layout > * {
+  grid-column: content;
 }

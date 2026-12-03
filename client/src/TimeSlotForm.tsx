@@ -113,9 +113,26 @@ export default function TimeSlotForm({
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2">
+          <button
+            className={`${buttonClasses} w-full bg-blue-700 text-white active:bg-blue-900 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-800`}
+            type="submit"
+            disabled={isPending}
+          >
+            {isPending && !isDeleting ? pendingLabel : submitLabel}
+          </button>
+
+          <button
+            className={`${buttonClasses} w-full border border-gray-300 active:bg-gray-200 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-gray-100`}
+            type="button"
+            disabled={isPending}
+            onClick={close}
+          >
+            Cancel
+          </button>
+
           {onDelete && (
             <button
-              className={`${buttonClasses} [margin-inline-end:auto] text-red-700 active:bg-red-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-red-50`}
+              className={`${buttonClasses} w-full text-red-700 active:bg-red-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-red-50`}
               type="button"
               disabled={isPending}
               onClick={() => {
@@ -133,21 +150,6 @@ export default function TimeSlotForm({
               {isDeleting ? 'Deleting…' : 'Delete'}
             </button>
           )}
-          <button
-            className={`${buttonClasses} border border-gray-300 active:bg-gray-200 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-gray-100`}
-            type="button"
-            disabled={isPending}
-            onClick={close}
-          >
-            Cancel
-          </button>
-          <button
-            className={`${buttonClasses} bg-blue-700 text-white active:bg-blue-900 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-800`}
-            type="submit"
-            disabled={isPending}
-          >
-            {isPending && !isDeleting ? pendingLabel : submitLabel}
-          </button>
         </div>
       </form>
     </dialog>
