@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$ROOT"
+
+# Load local configuration without replacing explicitly inherited environment values.
+# dotenv is already a dependency of Kamal. It also handles quoted secrets safely.
+export BUNDLE_GEMFILE="$ROOT/server/Gemfile"
+exec bundle exec ruby -r dotenv -e '
+  require "json"
+  Dotenv.load(".env.deploy")
+  if ENV["RAILS_MASTER_KEY"].to_s.empty? && File.file?("server/config/master.key")
+    ENV["RAILS_MASTER_KEY"] = File.read("server/config/master.key").strip
+  end
+  if %w[setup deploy redeploy rollback build registry].include?(ARGV.first)
+    if ENV["KAMAL_REGISTRY_PASSWORD"].to_s.empty? && !ENV["REGISTRY_OP_ITEM"].to_s.empty?
+      require "kamal"
+      item = ENV.fetch("REGISTRY_OP_ITEM")
+      values = Kamal::Secrets::Adapters.lookup("1password").fetch(
+        [item], account: ENV.fetch("REGISTRY_OP_ACCOUNT"), from: ENV.fetch("REGISTRY_OP_VAULT")
+      )
+      key = item.delete_suffix("/password")
+      value = values[key] || values.find { |name, _| name.end_with?("/#{key}") }&.last
+      abort "Registry credential was not found in 1Password." if value.to_s.empty?
+      ENV["KAMAL_REGISTRY_PASSWORD"] = value
+    end
+    required = %w[DEPLOY_HOST DEPLOY_DOMAIN DEPLOY_IMAGE REGISTRY_USERNAME KAMAL_REGISTRY_PASSWORD RAILS_MASTER_KEY]
+    missing = required.select { |key| ENV[key].to_s.empty? }
+    abort "Set #{missing.join(", ")} in .env.deploy or the environment first." unless missing.empty?
+    if ENV["DEPLOY_HOST"] == "192.0.2.1" || ENV["DEPLOY_DOMAIN"].end_with?(".example.com") || ENV["DEPLOY_IMAGE"].start_with?("your-account/")
+      abort "Replace the example deployment settings before deploying."
+    end
+  end
+  load Gem.bin_path("kamal", "kamal")
+' -- "$@"

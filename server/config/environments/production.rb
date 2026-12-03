@@ -1,4 +1,5 @@
 require "active_support/core_ext/integer/time"
+require "uri"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
@@ -13,7 +14,9 @@ Rails.application.configure do
   config.consider_all_requests_local = false
 
   # Cache assets for far-future expiry since they are all digest stamped.
-  config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.year.to_i}" }
+  config.public_file_server.enabled = ENV.fetch("RAILS_SERVE_STATIC_FILES", "true") == "true"
+  # Revalidate public files, including /index.html, so deploys cannot leave stale HTML.
+  config.public_file_server.headers = { "cache-control" => "no-cache" }
 
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
@@ -22,13 +25,13 @@ Rails.application.configure do
   config.active_storage.service = :local
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
+  config.assume_ssl = ENV.fetch("RAILS_ASSUME_SSL", "false") == "true"
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
+  config.force_ssl = ENV.fetch("RAILS_FORCE_SSL", "false") == "true"
 
   # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
@@ -44,26 +47,49 @@ Rails.application.configure do
   config.active_support.report_deprecations = false
 
   # Replace the default in-process memory cache store with a durable alternative.
-  # config.cache_store = :mem_cache_store
+  config.cache_store = :solid_cache_store
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
-  # config.active_job.queue_adapter = :resque
+  config.active_job.queue_adapter = :solid_queue
+  config.solid_queue.connects_to = { database: { writing: :queue } }
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  # ONCE supplies the public URL, and Kamal derives it from its proxy hostname.
+  if (base_url = ENV["BASE_URL"].presence)
+    url = URI.parse(base_url)
+    unless url.is_a?(URI::HTTP) && url.host.present?
+      raise ArgumentError, "BASE_URL must be an absolute HTTP or HTTPS URL"
+    end
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+    config.action_mailer.default_url_options = { host: url.host, protocol: url.scheme, port: url.port }
+    config.hosts << url.host
+    config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  end
+
+  smtp_address = ENV["SMTP_ADDRESS"].presence
+  if smtp_address && ENV["MAILER_FROM_ADDRESS"].present?
+    smtp_credentials = ENV["RAILS_MASTER_KEY"].present? ? Rails.application.credentials.smtp || {} : {}
+    smtp_port = Integer(ENV["SMTP_PORT"].presence || 587)
+    smtp_username = ENV["SMTP_USERNAME"].presence || smtp_credentials[:user_name]
+
+    config.action_mailer.raise_delivery_errors = true
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.smtp_settings = {
+      address: smtp_address,
+      port: smtp_port,
+      domain: ENV["SMTP_DOMAIN"].presence,
+      user_name: smtp_username,
+      password: ENV["SMTP_PASSWORD"].presence || smtp_credentials[:password],
+      authentication: (:plain if smtp_username),
+      ssl: smtp_port == 465,
+      enable_starttls_auto: smtp_port != 465
+    }.compact
+  else
+    config.action_mailer.perform_deliveries = false
+  end
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

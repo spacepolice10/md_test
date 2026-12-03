@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+if [[ ! -e "$ROOT/.env.deploy" ]]; then
+  (umask 077; cp "$ROOT/.env.deploy.example" "$ROOT/.env.deploy")
+  echo "Created .env.deploy. Fill in the host, domain, registry, and credentials when ready."
+else
+  echo "Keeping existing .env.deploy."
+fi

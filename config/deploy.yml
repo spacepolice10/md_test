@@ -1,0 +1,62 @@
+# Evaluated by Kamal after bin/kamal loads .env.deploy (or inherited environment).
+service: <%= ENV.fetch("DEPLOY_SERVICE", "md-test").to_json %>
+image: <%= ENV.fetch("DEPLOY_IMAGE", "naysayer10/md-test").to_json %>
+servers:
+  web:
+    - <%= ENV.fetch("DEPLOY_HOST", "192.255.132.114").to_json %>
+proxy:
+  host: <%= ENV.fetch("DEPLOY_DOMAIN", "test.naysdemo.online").to_json %>
+  ssl: <%= ENV.fetch("DEPLOY_SSL", "true") == "true" %>
+  forward_headers: <%= ENV.fetch("DEPLOY_FORWARD_HEADERS", "true") == "true" %>
+  app_port: <%= Integer(ENV.fetch("APP_HTTP_PORT", "80")) %>
+  healthcheck:
+    path: <%= ENV.fetch("DEPLOY_HEALTHCHECK_PATH", "/up").to_json %>
+registry:
+  server: <%= ENV.fetch("REGISTRY_SERVER", "docker.io").to_json %>
+  username: <%= ENV.fetch("REGISTRY_USERNAME", "naysayer10").to_json %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+builder:
+  arch: <%= ENV.fetch("DEPLOY_ARCH", "amd64").to_json %>
+  dockerfile: <%= ENV.fetch("DEPLOY_DOCKERFILE", "server/Dockerfile").to_json %>
+<% if ENV["DEPLOY_BUILD_CONTEXT"] && !ENV["DEPLOY_BUILD_CONTEXT"].empty? %>
+  context: <%= ENV["DEPLOY_BUILD_CONTEXT"].to_json %>
+<% end %>
+  args:
+    RUBY_VERSION: <%= ENV.fetch("RUBY_VERSION", "4.0.10").to_json %>
+    NODE_VERSION: <%= ENV.fetch("NODE_VERSION", "22").to_json %>
+ssh:
+  user: <%= ENV.fetch("DEPLOY_SSH_USER", "root").to_json %>
+  port: <%= Integer(ENV.fetch("DEPLOY_SSH_PORT", "22")) %>
+env:
+  clear:
+    BASE_URL: <%= ENV.fetch("BASE_URL", "#{ENV.fetch('DEPLOY_SSL', 'true') == 'true' ? 'https' : 'http'}://#{ENV.fetch('DEPLOY_DOMAIN', 'test.naysdemo.online')}").to_json %>
+    JOB_CONCURRENCY: <%= ENV.fetch("JOB_CONCURRENCY", "1").to_json %>
+    SOLID_QUEUE_IN_PUMA: <%= ENV.fetch("SOLID_QUEUE_IN_PUMA", "true").to_json %>
+<% %w[SMTP_ADDRESS SMTP_PORT SMTP_USERNAME SMTP_DOMAIN MAILER_FROM_ADDRESS].each do |name| %>
+<% if ENV[name] && !ENV[name].empty? %>
+    <%= name %>: <%= ENV[name].to_json %>
+<% end %>
+<% end %>
+    RAILS_ENV: <%= ENV.fetch("RAILS_ENV", "production").to_json %>
+    RAILS_LOG_LEVEL: <%= ENV.fetch("RAILS_LOG_LEVEL", "info").to_json %>
+    RAILS_MAX_THREADS: <%= ENV.fetch("RAILS_MAX_THREADS", "3").to_json %>
+    RAILS_SERVE_STATIC_FILES: <%= ENV.fetch("RAILS_SERVE_STATIC_FILES", "true").to_json %>
+    RAILS_ASSUME_SSL: <%= ENV.fetch("DEPLOY_SSL", "true").to_json %>
+    RAILS_FORCE_SSL: <%= ENV.fetch("DEPLOY_SSL", "true").to_json %>
+    TARGET_PORT: <%= ENV.fetch("APP_PORT", "3000").to_json %>
+    HTTP_PORT: <%= ENV.fetch("APP_HTTP_PORT", "80").to_json %>
+  secret:
+    - RAILS_MASTER_KEY
+<% if ENV["SMTP_PASSWORD"] && !ENV["SMTP_PASSWORD"].empty? %>
+    - SMTP_PASSWORD
+<% end %>
+volumes:
+  - <%= "#{ENV.fetch('DEPLOY_STORAGE_VOLUME', 'md_test_storage')}:/rails/storage".to_json %>
+asset_path: <%= ENV.fetch("DEPLOY_ASSET_PATH", "/rails/public/assets").to_json %>
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"

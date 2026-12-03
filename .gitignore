@@ -20,3 +20,14 @@
 /client/*.local
 
 .DS_Store
+
+# Local deployment environment and generated frontend build
+/.env.deploy
+/.env.deploy.*
+!/.env.deploy.example
+/server/public/assets/
+/server/public/index.html
+
+# AI discussion exports
+/docs/ai-recap.md
+/docs/ai-discussion.md

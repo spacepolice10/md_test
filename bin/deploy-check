@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# config is local-only. Suppress its output because it can contain resolved secrets.
+"$ROOT/bin/kamal" config >/dev/null
+echo "Kamal configuration validated locally. No server contacted."
