@@ -60,6 +60,7 @@ export default function TimelineTimeSlot({
   function beginResize(event: PointerEvent<HTMLButtonElement>) {
     if (
       update.isPending ||
+      !!event.currentTarget.closest('[data-moving]') ||
       !event.isPrimary ||
       event.button !== 0 ||
       event.pointerType === 'touch' ||
@@ -68,6 +69,9 @@ export default function TimelineTimeSlot({
       return
     const height =
       event.currentTarget.parentElement!.getBoundingClientRect().height
+    // Keep the resize gesture from starting the ancestor's native move drag.
+    event.preventDefault()
+    event.currentTarget.focus()
     event.currentTarget.setPointerCapture(event.pointerId)
     gesture.current = {
       pointerId: event.pointerId,
@@ -108,7 +112,7 @@ export default function TimelineTimeSlot({
     if (delta === undefined && event.key !== 'Home' && event.key !== 'End')
       return
     event.preventDefault()
-    if (update.isPending) return
+    if (update.isPending || event.currentTarget.closest('[data-moving]')) return
     onError(null)
     update.reset()
     save(
@@ -126,7 +130,9 @@ export default function TimelineTimeSlot({
 
   return (
     <article
-      className="absolute [inset-inline:4rem_0] rounded-lg bg-blue-50"
+      draggable={!update.isPending}
+      data-time-slot-id={slot.id}
+      className="absolute [inset-inline:4rem_0] rounded-lg bg-blue-50 focus-within:z-2 data-[dragging=true]:opacity-40 data-[saving=true]:opacity-60 [@media(pointer:fine)]:cursor-grab"
       aria-busy={update.isPending}
       style={{
         insetBlockStart: `${((start - DAY_START) / (DAY_END - DAY_START)) * 100}%`,
@@ -134,6 +140,8 @@ export default function TimelineTimeSlot({
       }}
     >
       <Link
+        draggable={false}
+        tabIndex={0}
         className={`flex h-full min-w-0 flex-col justify-center gap-0.5 rounded-lg [padding-inline:0.75rem] py-1 text-sm active:bg-blue-100 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 [@media(pointer:fine)]:[padding-inline-end:3rem] ${focusClasses}`}
         to={`/calendar/edit?${new URLSearchParams({ date: slot.date, id: String(slot.id), view: 'timeline' })}`}
         aria-haspopup="dialog"
@@ -148,8 +156,10 @@ export default function TimelineTimeSlot({
         </span>
       </Link>
       <button
-        className={`absolute [inset-inline-end:0] [inset-block-end:0] hidden min-h-11 min-w-11 cursor-ns-resize touch-none place-items-center rounded-md text-blue-700 active:bg-blue-200 disabled:cursor-wait disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 [@media(pointer:fine)]:grid ${focusClasses}`}
+        className={`absolute right-2 bottom-2 hidden min-h-11 min-w-11 cursor-ns-resize touch-none place-items-center rounded-md text-blue-700 active:bg-blue-200 disabled:cursor-wait disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-blue-100 [@media(pointer:fine)]:grid ${focusClasses}`}
         type="button"
+        draggable={false}
+        data-resize-handle
         role="slider"
         aria-label={`Duration of ${slot.name || 'appointment'}`}
         aria-valuemin={30}

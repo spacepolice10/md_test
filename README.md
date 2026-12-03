@@ -26,6 +26,15 @@ in 30-minute increments, bounded by 30 minutes, two hours, the next appointment,
 and closing time. Noon is marked by a label and Phosphor sun icon. Drag resizing is disabled for
 coarse pointers; tap an appointment to edit its time instead. Failed saves restore the original duration and show an error.
 
+Drag an appointment body with a mouse or trackpad to move it to another time on the same day.
+Native HTML drag-and-drop preserves its duration and snaps to 30-minute start times.
+A blue/red preview indicates valid placements or collisions. Drops outside working hours or
+over other appointments are rejected; server failures leave the original booking in place.
+Drag handlers and pure collision checks live separately in `timelineDrag.ts` and
+`timelineCollision.ts`; drag-over previews do not update React state.
+Touch and keyboard users can continue to edit times through the appointment dialog.
+Run `npm test` in `client` for placement and native drag-handler checks.
+
 ## Development
 
 Use Ruby 4.0.10 and Node 22.12+ (or a newer supported Node release).
@@ -65,6 +74,7 @@ bin/rails test
 cd client
 npm run format:check
 npm run lint
+npm test
 npm run build
 ```
 
